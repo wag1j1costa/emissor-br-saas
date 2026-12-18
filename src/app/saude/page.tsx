@@ -269,7 +269,7 @@ export default function SaudePage() {
                 <div className="space-y-3">
                   <SearchSelect
                     id="rx-med-search"
-                    label="Busca passiva de nomenclatura DCB / Anvisa (opcional — não sugere dose nem diagnóstico)"
+                    label="Busca passiva Anvisa CMED / DCB — 6.100+ medicamentos (opcional — confirme modalidade; nunca sugere dose nem diagnóstico)"
                     kind="medication"
                     value={rxMedication}
                     onChange={(val, opt) => {
@@ -277,7 +277,7 @@ export default function SaudePage() {
                       const mod = opt?.meta?.regulatoryModality as 'SIMPLES' | 'CONTROLE_ESPECIAL_RCE' | 'RETENCAO_RET' | undefined;
                       if (mod) setRxModality(mod);
                     }}
-                    placeholder="Buscar princípio ativo / apresentação (ex.: Amoxicilina, Dipirona, Ibuprofeno)..."
+                    placeholder="Buscar por princípio ativo DCB ou nome de referência (ex.: Amoxicilina, Dipirona, Rivotril, Losartana)..."
                     compact
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

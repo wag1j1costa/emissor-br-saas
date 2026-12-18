@@ -623,7 +623,16 @@ describe('Cenários Obrigatórios de Integração (PostgreSQL RLS Real + Motor F
     expect(mun.some((i) => i.value === '3550308')).toBe(true);
 
     const med = await searchReferenceCatalog({ kind: 'medication', q: 'amoxicilina' });
+    expect(med.length).toBeGreaterThan(0);
+    expect(med[0]?.label.toLowerCase()).toContain('amoxicilina');
     expect(med.some((i) => i.meta?.regulatoryModality === 'RETENCAO_RET')).toBe(true);
+
+    // Busca passiva por nome comercial de referência (Anvisa CMED) encontra DCB e modalidade controlada
+    const rivotril = await searchReferenceCatalog({ kind: 'medication', q: 'rivotril' });
+    expect(rivotril.some((i) => i.label.toLowerCase().includes('clonazepam') && i.meta?.regulatoryModality === 'CONTROLE_ESPECIAL_RCE')).toBe(true);
+
+    const totalMeds = await withSystemContext((db) => db.query<{ cnt: string }>('SELECT COUNT(*)::text AS cnt FROM ref_medications'));
+    expect(Number(totalMeds.rows[0]?.cnt || 0)).toBeGreaterThan(5000);
   });
 
   it('Criar nova conta funciona sob RLS estrito (PostgreSQL gerenciado sem superuser) inserindo org_subscriptions e lgpd_processing_records sem violar isolamento', async () => {

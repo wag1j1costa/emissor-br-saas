@@ -3,6 +3,7 @@ import { encryptVaultSecret, hashPassword, newId } from '@/lib/security/crypto';
 import { computeCnpjCheckDigits } from '@/modules/validators/br';
 import { isDemoModeEnabled } from '@/lib/env';
 import { generateLocalTestCertificate } from '@/lib/security/test-certs';
+import { ensureReferenceCatalogsSeeded } from '@/modules/references/service';
 
 export async function ensureBasePlans() {
   await ensureMigrated();
@@ -26,6 +27,7 @@ export async function ensureBasePlans() {
 
 export async function seedDatabase(options?: { forceDemo?: boolean }) {
   await ensureBasePlans();
+  await ensureReferenceCatalogsSeeded();
 
   // Em produção, nunca cria contas de demonstração sem opt-in explícito (ENABLE_DEMO_ACCOUNTS=true)
   if (!options?.forceDemo && !isDemoModeEnabled()) {

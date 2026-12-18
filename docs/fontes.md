@@ -108,6 +108,9 @@ Este documento registra as fontes oficiais consultadas antes da codificação da
   - **Calendário vigente:** Período de transição até **03/03/2027**; obrigatoriedade plena da numeração eletrônica via API SNCR para RCE e RET eletrônicas a partir de **04/03/2027**.
   - **Requisitos:** Adesão do software prescritor, habilitação do profissional, assinatura digital qualificada **ICP-Brasil** (e-CPF pessoal — nunca reutilizar e-CNPJ fiscal da clínica), e QR Code oficial `https://sncr.anvisa.gov.br/receita/consultar?numero={numero}` apenas quando numerado oficialmente.
 - **Pendência para produção:** Credenciamento da plataforma no gateway Anvisa, habilitação real do profissional prescritor e integração de assinatura qualificada ICP-Brasil pessoal.
+- **Catálogo passivo de nomenclatura de medicamentos (Dados Abertos Anvisa / CMED):**
+  - Fonte oficial: `https://dados.anvisa.gov.br/dados/TA_PRECO_MEDICAMENTO.csv` (consultado em 18/12/2026; 26.639 apresentações consolidadas em **6.118** combinações únicas DCB + concentração/forma farmacêutica em `src/modules/references/data/anvisa-cmed-medications.json.gz`, atualizável via `npm run db:import-anvisa`).
+  - Finalidade estrita: padronização de nomenclatura DCB e indicação referencial de tarja/modalidade (Simples, Retenção RET ou Controle Especial RCE) — **sem** sugestão automática de medicamentos, posologia, dose ou diagnóstico, e sem vazamento de consultas clínicas para APIs de terceiros.
 
 ---
 

@@ -11,6 +11,10 @@ import {
   REF_NCM,
   REF_TAX_CODES,
 } from '@/modules/references/seed-data';
+import {
+  loadBundledAnvisaMedications,
+  upsertMedicationsBatch,
+} from '@/modules/references/anvisa-importer';
 
 let referenceSeedPromise: Promise<void> | null = null;
 
@@ -33,9 +37,11 @@ export async function ensureReferenceCatalogsSeeded(): Promise<void> {
     await withSystemContext(async (db) => {
       const check = await db.query<{ cnt: string }>('SELECT COUNT(*)::text AS cnt FROM ref_lc116_services');
       const medCheck = await db.query<{ cnt: string }>('SELECT COUNT(*)::text AS cnt FROM ref_medications');
+      const anvisaSnapshot = loadBundledAnvisaMedications();
+      const expectedMedsMin = anvisaSnapshot.length > 0 ? anvisaSnapshot.length : REF_MEDICATIONS.length;
       if (
         Number(check.rows[0]?.cnt || 0) >= REF_LC116_SERVICES.length &&
-        Number(medCheck.rows[0]?.cnt || 0) >= REF_MEDICATIONS.length
+        Number(medCheck.rows[0]?.cnt || 0) >= expectedMedsMin
       ) {
         return;
       }
@@ -125,12 +131,16 @@ export async function ensureReferenceCatalogsSeeded(): Promise<void> {
         );
       }
 
-      for (const med of REF_MEDICATIONS) {
-        await db.query(
-          `INSERT INTO ref_medications (id, dcb_name, presentation, therapeutic_class, regulatory_modality, search_text)
-           VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING`,
-          [med.id, med.dcb, med.pres, med.cls, med.mod, norm(`${med.dcb} ${med.pres} ${med.cls} ${med.mod}`)],
-        );
+      if (anvisaSnapshot.length > 0) {
+        await upsertMedicationsBatch(db, anvisaSnapshot, 'Anvisa CMED (dados.anvisa.gov.br)');
+      } else {
+        for (const med of REF_MEDICATIONS) {
+          await db.query(
+            `INSERT INTO ref_medications (id, dcb_name, presentation, therapeutic_class, regulatory_modality, search_text)
+             VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING`,
+            [med.id, med.dcb, med.pres, med.cls, med.mod, norm(`${med.dcb} ${med.pres} ${med.cls} ${med.mod}`)],
+          );
+        }
       }
     });
   })().catch((err) => {
@@ -317,25 +327,49 @@ export async function searchReferenceCatalog(params: {
       }
 
       case 'medication': {
+        const prefixLike = `${qNorm}%`;
         const res = await db.query<{
           id: string;
           dcb_name: string;
           presentation: string;
           therapeutic_class: string;
           regulatory_modality: string;
+          brand_aliases: string;
+          tarja: string;
         }>(
-          `SELECT id, dcb_name, presentation, therapeutic_class, regulatory_modality
+          `SELECT id, dcb_name, presentation, therapeutic_class, regulatory_modality, brand_aliases, tarja
            FROM ref_medications
            WHERE ($1 = '' OR search_text LIKE $2)
-           ORDER BY dcb_name ASC, presentation ASC LIMIT $3`,
-          [qNorm, like, limit],
+           ORDER BY
+             CASE
+               WHEN $1 = '' THEN 0
+               WHEN LOWER(dcb_name) LIKE $3 THEN 0
+               WHEN search_text LIKE $3 THEN 1
+               WHEN LOWER(brand_aliases) LIKE $2 THEN 2
+               ELSE 3
+             END,
+             LENGTH(dcb_name) ASC,
+             dcb_name ASC,
+             presentation ASC
+           LIMIT $4`,
+          [qNorm, like, prefixLike, limit],
         );
-        return res.rows.map((r) => ({
-          value: `${r.dcb_name} — ${r.presentation}`,
-          label: `${r.dcb_name} — ${r.presentation}`,
-          sublabel: `${r.therapeutic_class} • Enquadramento: ${r.regulatory_modality}`,
-          meta: { regulatoryModality: r.regulatory_modality, dcbName: r.dcb_name, presentation: r.presentation },
-        }));
+        return res.rows.map((r) => {
+          const brandHint = r.brand_aliases ? ` • Ref.: ${r.brand_aliases}` : '';
+          const tarjaHint = r.tarja ? ` • ${r.tarja}` : '';
+          return {
+            value: `${r.dcb_name} — ${r.presentation}`,
+            label: `${r.dcb_name} — ${r.presentation}`,
+            sublabel: `${r.therapeutic_class}${tarjaHint} • Enquadramento ref.: ${r.regulatory_modality}${brandHint}`,
+            meta: {
+              regulatoryModality: r.regulatory_modality,
+              dcbName: r.dcb_name,
+              presentation: r.presentation,
+              brandAliases: r.brand_aliases,
+              tarja: r.tarja,
+            },
+          };
+        });
       }
     }
   });
