@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+data/
+.env
+.env.local
+playwright-report/
+test-results/
+coverage/
+tsconfig.tsbuildinfo
+*.log
+*.pfx
+*.p12
+*.pem
+*.key

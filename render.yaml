@@ -1,0 +1,48 @@
+# Render Blueprint — Deploy gratuito (Docker Web Service + PostgreSQL Free)
+# Sem necessidade de cartão de crédito.
+# Clique em "New + -> Blueprint" no painel do Render ou acesse:
+# https://render.com/deploy?repo=https://github.com/wag1j1costa/emissor-br-saas
+
+databases:
+  - name: emissor-br-db
+    databaseName: emissor_br
+    user: emissor
+    plan: free
+    region: ohio
+
+services:
+  - type: web
+    name: emissor-br-saas
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: ohio
+    healthCheckPath: /api/healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: emissor-br-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: VAULT_MASTER_KEY
+        generateValue: true
+      - key: WEBHOOK_SIGNING_SECRET
+        generateValue: true
+      # Segurança: contas demo e produção fiscal/clínica bloqueadas por padrão
+      - key: ENABLE_DEMO_ACCOUNTS
+        value: "false"
+      - key: ALLOW_FISCAL_PRODUCTION
+        value: "false"
+      - key: ALLOW_CLINICAL_PRODUCTION
+        value: "false"
+      - key: ENABLE_GOVBR_OIDC
+        value: "false"
+      - key: ENABLE_ATESTA_CFM_CONNECTOR
+        value: "false"
+      - key: ENABLE_CFO_EXTERNAL_CONNECTOR
+        value: "false"
+      - key: STORAGE_LOCAL_DIR
+        value: /tmp/emissor-storage

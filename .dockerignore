@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+data
+test-results
+playwright-report
+coverage
+.env
+.env.local
+*.log
+*.pfx
+*.p12
+*.pem
+*.key

@@ -1,0 +1,98 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: emissor-br-postgres
+    environment:
+      POSTGRES_USER: emissor
+      POSTGRES_PASSWORD: emissor_dev_only
+      POSTGRES_DB: emissor_br
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U emissor -d emissor_br"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: emissor-br-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: emissor_minio
+      MINIO_ROOT_PASSWORD: emissor_minio_dev_only
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      sleep 3;
+      mc alias set local http://minio:9000 emissor_minio emissor_minio_dev_only;
+      mc mb --ignore-existing local/emissor-br-privado;
+      mc anonymous set none local/emissor-br-privado;
+      exit 0;
+      "
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: emissor-br-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      ENABLE_DEMO_ACCOUNTS: "false"
+      APP_URL: http://localhost:3000
+      DATABASE_URL: postgresql://emissor:emissor_dev_only@postgres:5432/emissor_br
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: sa-east-1
+      S3_BUCKET: emissor-br-privado
+      S3_ACCESS_KEY_ID: emissor_minio
+      S3_SECRET_ACCESS_KEY: emissor_minio_dev_only
+      SESSION_SECRET: dev-compose-session-secret-change-in-prod-32chars
+      VAULT_MASTER_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      WEBHOOK_SIGNING_SECRET: dev-compose-webhook-secret
+      ALLOW_FISCAL_PRODUCTION: "false"
+      ALLOW_CLINICAL_PRODUCTION: "false"
+    ports:
+      - "3000:3000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: emissor-br-worker
+    command: ["npm", "run", "worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://emissor:emissor_dev_only@postgres:5432/emissor_br
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: sa-east-1
+      S3_BUCKET: emissor-br-privado
+      S3_ACCESS_KEY_ID: emissor_minio
+      S3_SECRET_ACCESS_KEY: emissor_minio_dev_only
+      VAULT_MASTER_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      ALLOW_FISCAL_PRODUCTION: "false"
+      ALLOW_CLINICAL_PRODUCTION: "false"
+
+volumes:
+  pgdata:
+  miniodata:
