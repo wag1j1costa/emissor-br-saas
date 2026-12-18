@@ -13,4 +13,4 @@ ENV NODE_ENV=production
 ENV PORT=10000
 EXPOSE 10000
 
-CMD ["sh", "-c", "npm run db:migrate && npx next start -H 0.0.0.0 -p ${PORT:-10000}"]
+CMD ["sh", "-c", "npm run db:migrate && npm run db:seed && npx next start -H 0.0.0.0 -p ${PORT:-10000}"]

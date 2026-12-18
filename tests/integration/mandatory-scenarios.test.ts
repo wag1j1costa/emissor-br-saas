@@ -27,6 +27,7 @@ import {
 import { generateLocalTestCertificate, signAndVerifyWithTestBundle } from '@/lib/security/test-certs';
 import { createPkcePair, getGovBrConfig, verifyPkceS256 } from '@/modules/integrations/govbr';
 import { searchReferenceCatalog } from '@/modules/references/service';
+import { registerUserAndWorkspace } from '@/lib/auth/session';
 import { NextRequest } from 'next/server';
 
 const TENANT_TEC = { orgId: 'org_demo_tecnico', userId: 'usr_demo_tecnico', hasClinicalAccess: false };
@@ -620,5 +621,25 @@ describe('Cenários Obrigatórios de Integração (PostgreSQL RLS Real + Motor F
 
     const mun = await searchReferenceCatalog({ kind: 'municipality', q: 'sao paulo' });
     expect(mun.some((i) => i.value === '3550308')).toBe(true);
+  });
+
+  it('Criar nova conta funciona sob RLS estrito (PostgreSQL gerenciado sem superuser) inserindo org_subscriptions e lgpd_processing_records sem violar isolamento', async () => {
+    const created = await registerUserAndWorkspace({
+      name: 'Novo Usuário Teste RLS',
+      email: 'novo.usuario.rls@ficticio.test',
+      password: 'Password@123',
+      orgName: 'Empresa Nova RLS Ltda',
+      activityProfile: 'servicos',
+    });
+    expect(created.userId).toMatch(/^usr_/);
+    expect(created.orgId).toMatch(/^org_/);
+
+    // Nova organização vê sua própria assinatura, mas NÃO vê dados de outras organizações
+    const newTenant = { orgId: created.orgId, userId: created.userId, hasClinicalAccess: false };
+    const ownSub = await withOrgContext(newTenant, (db) => db.query('SELECT * FROM org_subscriptions'));
+    expect(ownSub.rows).toHaveLength(1);
+
+    const otherContacts = await withOrgContext(newTenant, (db) => db.query('SELECT * FROM contacts'));
+    expect(otherContacts.rows).toHaveLength(0);
   });
 });

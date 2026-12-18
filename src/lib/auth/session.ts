@@ -268,6 +268,9 @@ export async function registerUserAndWorkspace(params: {
       [orgId, params.orgName.trim(), slug, profile, healthEnabled],
     );
 
+    // Define org_id na sessão local para defesa em profundidade com RLS
+    await db.query("SELECT set_config('app.current_org_id', $1, true)", [orgId]);
+
     // Proprietário NÃO recebe acesso clínico automático (clinical_access_granted = FALSE)
     await db.query(
       `INSERT INTO memberships (id, org_id, user_id, role, clinical_access_granted, status)

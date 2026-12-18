@@ -31,9 +31,9 @@ services:
         generateValue: true
       - key: WEBHOOK_SIGNING_SECRET
         generateValue: true
-      # Segurança: contas demo e produção fiscal/clínica bloqueadas por padrão
+      # Contas demo habilitadas temporariamente para testes no Render (altere para "false" antes de produção real)
       - key: ENABLE_DEMO_ACCOUNTS
-        value: "false"
+        value: "true"
       - key: ALLOW_FISCAL_PRODUCTION
         value: "false"
       - key: ALLOW_CLINICAL_PRODUCTION

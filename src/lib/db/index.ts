@@ -191,6 +191,7 @@ export async function withOrgContext<T>(
       if (canAssumeAppUserRole) {
         await client.query('SET LOCAL ROLE app_user');
       }
+      await client.query("SELECT set_config('app.system_bypass', 'false', true)");
       await client.query("SELECT set_config('app.current_org_id', $1, true)", [ctx.orgId]);
       await client.query("SELECT set_config('app.current_user_id', $1, true)", [ctx.userId ?? '']);
       await client.query("SELECT set_config('app.has_clinical_access', $1, true)", [
@@ -226,6 +227,8 @@ export async function withSystemContext<T>(fn: (db: DbClient) => Promise<T>): Pr
   const runInTx = async (client: DbClient): Promise<T> => {
     await client.query('BEGIN');
     try {
+      // Habilita contexto de sistema apenas para esta transação (necessário em PostgreSQL gerenciado sem superuser, como Render)
+      await client.query("SELECT set_config('app.system_bypass', 'true', true)");
       const result = await fn(client);
       await client.query('COMMIT');
       return result;
