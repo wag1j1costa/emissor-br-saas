@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Decimal from 'decimal.js';
 import { AppShell } from '@/components/AppShell';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useSession } from '@/components/SessionProvider';
 import { CheckCircle2, AlertCircle, UserPlus, Eye, EyeOff, Send } from 'lucide-react';
 
@@ -66,6 +67,7 @@ export default function EmitirPage() {
   const [ncm, setNcm] = useState('84143011');
   const [cfop, setCfop] = useState('5102');
   const [cstCsosn, setCstCsosn] = useState('102');
+  const [ibsCbsCst, setIbsCbsCst] = useState('000');
 
   const [discountAmount, setDiscountAmount] = useState('0');
   const [issRate, setIssRate] = useState('0');
@@ -354,7 +356,7 @@ export default function EmitirPage() {
           </div>
         )}
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-6 shadow-sm overflow-hidden">
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-6 shadow-sm">
           {/* ETAPA 1: DESTINATÁRIO E EMISSOR */}
           {step === 1 && (
             <div className="space-y-4">
@@ -511,32 +513,72 @@ export default function EmitirPage() {
               </div>
 
               {(showFiscalDetails || model !== 'NFSE') && (
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {model === 'NFSE' ? (
                     <>
-                      <div>
-                        <label htmlFor="emit-lc116" className="block text-xs font-medium text-slate-700">Classificação Nacional (LC 116)</label>
-                        <input id="emit-lc116" value={lc116Code} onChange={(e) => setLc116Code(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm" />
-                      </div>
-                      <div>
-                        <label htmlFor="emit-cmun" className="block text-xs font-medium text-slate-700">Código Municipal do Serviço</label>
-                        <input id="emit-cmun" value={municipalCode} onChange={(e) => setMunicipalCode(e.target.value)} placeholder="Ex.: 07498" className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm" />
-                      </div>
+                      <SearchSelect
+                        id="emit-lc116"
+                        label="Classificação Nacional (LC 116)"
+                        kind="lc116"
+                        value={lc116Code}
+                        onChange={(val) => setLc116Code(val)}
+                        placeholder="Pesquisar por código (ex.: 14.01) ou descrição..."
+                        compact
+                      />
+                      <SearchSelect
+                        id="emit-cmun"
+                        label="Código Municipal do Serviço"
+                        kind="municipal_service"
+                        value={municipalCode}
+                        onChange={(val, opt) => {
+                          setMunicipalCode(val);
+                          if (opt?.meta?.lc116Code) setLc116Code(String(opt.meta.lc116Code));
+                        }}
+                        placeholder="Pesquisar serviço municipal..."
+                        compact
+                      />
                     </>
                   ) : (
                     <>
-                      <div>
-                        <label htmlFor="emit-ncm" className="block text-xs font-medium text-slate-700">NCM (8 dígitos)</label>
-                        <input id="emit-ncm" value={ncm} onChange={(e) => setNcm(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm" />
-                      </div>
-                      <div>
-                        <label htmlFor="emit-cfop" className="block text-xs font-medium text-slate-700">CFOP (4 dígitos)</label>
-                        <input id="emit-cfop" value={cfop} onChange={(e) => setCfop(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm" />
-                      </div>
-                      <div>
-                        <label htmlFor="emit-cst" className="block text-xs font-medium text-slate-700">CSOSN / CST</label>
-                        <input id="emit-cst" value={cstCsosn} onChange={(e) => setCstCsosn(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm" />
-                      </div>
+                      <SearchSelect
+                        id="emit-ncm"
+                        label="NCM (8 dígitos)"
+                        kind="ncm"
+                        value={ncm}
+                        onChange={(val, opt) => {
+                          setNcm(val);
+                          if (opt?.meta?.defaultCfop) setCfop(String(opt.meta.defaultCfop));
+                        }}
+                        placeholder="Pesquisar NCM por código ou produto..."
+                        compact
+                      />
+                      <SearchSelect
+                        id="emit-cfop"
+                        label="CFOP (Natureza da Operação)"
+                        kind="cfop"
+                        value={cfop}
+                        onChange={(val) => setCfop(val)}
+                        placeholder="Pesquisar CFOP (ex.: 5102, venda, devolução)..."
+                        compact
+                      />
+                      <SearchSelect
+                        id="emit-cst"
+                        label="CSOSN (Simples/MEI) ou CST ICMS"
+                        kind="cst_csosn"
+                        value={cstCsosn}
+                        onChange={(val) => setCstCsosn(val)}
+                        placeholder="Pesquisar CSOSN / CST..."
+                        compact
+                      />
+                      <SearchSelect
+                        id="emit-ibscbs"
+                        label="IBS / CBS — Reforma Tributária (NT 2025.002)"
+                        kind="ibs_cbs"
+                        value={ibsCbsCst}
+                        onChange={(val) => setIbsCbsCst(val)}
+                        placeholder="Pesquisar CST IBS/CBS..."
+                        compact
+                      />
                     </>
                   )}
                 </div>

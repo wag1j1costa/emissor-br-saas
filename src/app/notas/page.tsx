@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useSession } from '@/components/SessionProvider';
 import { Download, Copy, RefreshCw, Ban, FileCode2, Briefcase } from 'lucide-react';
 
@@ -355,14 +356,25 @@ export default function NotasPage() {
                 </div>
 
                 {fixingDocId === doc.id && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-wrap items-end gap-2">
-                    <div>
-                      <label className="block text-xs font-medium text-slate-700">LC 116</label>
-                      <input value={fixLc116} onChange={(e) => setFixLc116(e.target.value)} className="rounded border border-slate-300 bg-white px-2 py-1 text-xs w-28" />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-700">Código Municipal</label>
-                      <input value={fixMunCode} onChange={(e) => setFixMunCode(e.target.value)} className="rounded border border-slate-300 bg-white px-2 py-1 text-xs w-32" />
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <SearchSelect
+                        label="Classificação Nacional (LC 116)"
+                        kind="lc116"
+                        value={fixLc116}
+                        onChange={(val) => setFixLc116(val)}
+                        compact
+                      />
+                      <SearchSelect
+                        label="Código Municipal do Serviço"
+                        kind="municipal_service"
+                        value={fixMunCode}
+                        onChange={(val, opt) => {
+                          setFixMunCode(val);
+                          if (opt?.meta?.lc116Code) setFixLc116(String(opt.meta.lc116Code));
+                        }}
+                        compact
+                      />
                     </div>
                     <button type="button" onClick={() => handleFixAndRetransmit(doc.id)} className="bg-teal-700 text-white px-3 py-1.5 rounded text-xs font-semibold">
                       Salvar correção e reenviar

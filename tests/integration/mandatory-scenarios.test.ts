@@ -26,6 +26,7 @@ import {
 } from '@/lib/pdf/generator';
 import { generateLocalTestCertificate, signAndVerifyWithTestBundle } from '@/lib/security/test-certs';
 import { createPkcePair, getGovBrConfig, verifyPkceS256 } from '@/modules/integrations/govbr';
+import { searchReferenceCatalog } from '@/modules/references/service';
 import { NextRequest } from 'next/server';
 
 const TENANT_TEC = { orgId: 'org_demo_tecnico', userId: 'usr_demo_tecnico', hasClinicalAccess: false };
@@ -592,5 +593,32 @@ describe('Cenários Obrigatórios de Integração (PostgreSQL RLS Real + Motor F
     expect(pkce.codeVerifier.length).toBeGreaterThanOrEqual(43);
     expect(verifyPkceS256(pkce.codeVerifier, pkce.codeChallenge)).toBe(true);
     expect(verifyPkceS256('verifier-incorreto', pkce.codeChallenge)).toBe(false);
+  });
+
+  it('Catálogos fiscais no PostgreSQL suportam busca SearchSelect para LC 116, Serviços Municipais, CFOP, CSOSN/CST, IBS/CBS, NCM, CNAE e Municípios IBGE', async () => {
+    const lc = await searchReferenceCatalog({ kind: 'lc116', q: 'odontologia' });
+    expect(lc.some((i) => i.value === '04.12')).toBe(true);
+
+    const munSrv = await searchReferenceCatalog({ kind: 'municipal_service', q: 'ar-condicionado', cityIbge: '3550308' });
+    expect(munSrv[0]?.value).toBe('07498');
+    expect(munSrv[0]?.meta?.lc116Code).toBe('14.01');
+
+    const cfop = await searchReferenceCatalog({ kind: 'cfop', q: 'revenda' });
+    expect(cfop.some((i) => i.value === '5102')).toBe(true);
+
+    const cst = await searchReferenceCatalog({ kind: 'cst_csosn', q: '102' });
+    expect(cst.some((i) => i.value === '102')).toBe(true);
+
+    const ibs = await searchReferenceCatalog({ kind: 'ibs_cbs', q: '200' });
+    expect(ibs.some((i) => i.value === '200')).toBe(true);
+
+    const ncm = await searchReferenceCatalog({ kind: 'ncm', q: 'compressor' });
+    expect(ncm.some((i) => i.value === '84143011')).toBe(true);
+
+    const cnae = await searchReferenceCatalog({ kind: 'cnae', q: 'medicina' });
+    expect(cnae[0]?.meta?.meiAllowed).toBe(false);
+
+    const mun = await searchReferenceCatalog({ kind: 'municipality', q: 'sao paulo' });
+    expect(mun.some((i) => i.value === '3550308')).toBe(true);
   });
 });

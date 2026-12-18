@@ -250,6 +250,12 @@ export async function withSystemContext<T>(fn: (db: DbClient) => Promise<T>): Pr
 export async function resetDbForTests(): Promise<void> {
   migrationPromise = null;
   canAssumeAppUserRole = null;
+  try {
+    const { resetReferenceSeedCache } = await import('@/modules/references/service');
+    resetReferenceSeedCache();
+  } catch {
+    // noop
+  }
   if (pgliteInstance) {
     await pgliteInstance.close();
     pgliteInstance = null;

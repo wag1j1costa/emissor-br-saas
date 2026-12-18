@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useSession } from '@/components/SessionProvider';
-import { MEI_OCCUPATION_RULES } from '@/modules/validators/br';
 import { CheckCircle2, AlertTriangle, HelpCircle } from 'lucide-react';
 
 export default function OnboardingPage() {
@@ -216,21 +216,14 @@ export default function OnboardingPage() {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="onb-cnae" className="block text-sm font-medium text-slate-800">
-                    Atividade principal (CNAE de referência)
-                  </label>
-                  <select
+                  <SearchSelect
                     id="onb-cnae"
+                    label="Atividade principal (CNAE no banco oficial)"
+                    kind="cnae"
                     value={cnaePrimary}
-                    onChange={(e) => setCnaePrimary(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-                  >
-                    {MEI_OCCUPATION_RULES.map((r) => (
-                      <option key={r.cnae} value={r.cnae}>
-                        {r.cnae} — {r.occupationName} ({r.meiAllowed ? 'MEI OK' : 'Vedado ao MEI'})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setCnaePrimary(val)}
+                    placeholder="Pesquisar CNAE ou profissão (ex.: eletricista, odontologia, TI)..."
+                  />
                 </div>
               </div>
             </div>
@@ -239,35 +232,20 @@ export default function OnboardingPage() {
           {step === 3 && (
             <div className="space-y-4">
               <h2 className="text-lg font-bold text-slate-900">3. Em qual cidade e estado você atua?</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="sm:col-span-2">
-                  <label htmlFor="onb-city" className="block text-sm font-medium text-slate-800">Cidade</label>
-                  <input
-                    id="onb-city"
-                    value={cityName}
-                    onChange={(e) => setCityName(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="onb-uf" className="block text-sm font-medium text-slate-800">Estado (UF)</label>
-                  <input
-                    id="onb-uf"
-                    maxLength={2}
-                    value={stateUf}
-                    onChange={(e) => setStateUf(e.target.value.toUpperCase())}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase"
-                  />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="onb-ibge" className="block text-sm font-medium text-slate-800">Código IBGE do município (ex.: 3550308 para São Paulo)</label>
-                <input
-                  id="onb-ibge"
-                  value={cityIbge}
-                  onChange={(e) => setCityIbge(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
+              <SearchSelect
+                id="onb-mun"
+                label="Pesquisar município (preenche Cidade, UF e Código IBGE automaticamente)"
+                kind="municipality"
+                value={cityIbge}
+                onChange={(val, opt) => {
+                  setCityIbge(val);
+                  if (opt?.meta?.cityName) setCityName(String(opt.meta.cityName));
+                  if (opt?.meta?.stateUf) setStateUf(String(opt.meta.stateUf));
+                }}
+                placeholder="Digite o nome da sua cidade ou UF..."
+              />
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700">
+                Selecionado: <strong>{cityName}/{stateUf}</strong> • Código IBGE: <code className="font-mono">{cityIbge}</code>
               </div>
             </div>
           )}

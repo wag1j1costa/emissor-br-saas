@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useSession } from '@/components/SessionProvider';
 
 interface CatalogRow {
@@ -122,14 +123,60 @@ export default function CatalogoPage() {
 
           {itemType === 'SERVICE' ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input placeholder="Código LC 116 (ex.: 14.01)" value={lc116Code} onChange={(e) => setLc116Code(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              <input placeholder="Código Municipal do serviço" value={municipalCode} onChange={(e) => setMunicipalCode(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <SearchSelect
+                id="cat-lc116"
+                label="Classificação Nacional (LC 116)"
+                kind="lc116"
+                value={lc116Code}
+                onChange={(val) => setLc116Code(val)}
+                placeholder="Pesquisar LC 116 por número ou nome do serviço..."
+                compact
+              />
+              <SearchSelect
+                id="cat-cmun"
+                label="Código Municipal do Serviço"
+                kind="municipal_service"
+                value={municipalCode}
+                onChange={(val, opt) => {
+                  setMunicipalCode(val);
+                  if (opt?.meta?.lc116Code) setLc116Code(String(opt.meta.lc116Code));
+                }}
+                placeholder="Pesquisar serviço municipal ou Padrão Nacional..."
+                compact
+              />
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input placeholder="NCM (8 dígitos)" value={ncm} onChange={(e) => setNcm(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              <input placeholder="CFOP padrão (ex.: 5102)" value={cfopDefault} onChange={(e) => setCfopDefault(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-              <input placeholder="CSOSN/CST (ex.: 102)" value={cstCsosnDefault} onChange={(e) => setCstCsosnDefault(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <SearchSelect
+                id="cat-ncm"
+                label="NCM (8 dígitos)"
+                kind="ncm"
+                value={ncm}
+                onChange={(val, opt) => {
+                  setNcm(val);
+                  if (opt?.meta?.defaultCfop) setCfopDefault(String(opt.meta.defaultCfop));
+                }}
+                placeholder="Pesquisar NCM por código ou produto..."
+                compact
+              />
+              <SearchSelect
+                id="cat-cfop"
+                label="CFOP padrão"
+                kind="cfop"
+                value={cfopDefault}
+                onChange={(val) => setCfopDefault(val)}
+                placeholder="Pesquisar CFOP (ex.: 5102, revenda)..."
+                compact
+              />
+              <SearchSelect
+                id="cat-cst"
+                label="CSOSN / CST ICMS"
+                kind="cst_csosn"
+                value={cstCsosnDefault}
+                onChange={(val) => setCstCsosnDefault(val)}
+                placeholder="Pesquisar CSOSN / CST..."
+                compact
+              />
             </div>
           )}
 
