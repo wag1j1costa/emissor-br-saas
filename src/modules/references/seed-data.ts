@@ -371,3 +371,42 @@ export const REF_NCM = [
   { code: '40151200', cat: 'Saúde / Odontologia', cest: null, cfop: '5102', desc: 'Luvas de procedimento para uso médico, cirúrgico ou odontológico' },
   { code: '90189099', cat: 'Saúde / Medicina', cest: null, cfop: '5102', desc: 'Instrumentos e aparelhos médicos ambulatoriais' },
 ];
+
+/**
+ * Catálogo passivo de nomenclatura DCB / Anvisa (SEM sugestão de dose, posologia ou diagnóstico).
+ * Permite ao profissional habilitado padronizar a escrita e identificar se o item exige retenção (RET) ou controle especial (RCE/SNCR).
+ */
+export const REF_MEDICATIONS = [
+  // Receituário Simples (Uso geral médico e odontológico)
+  { id: 'med_dipirona_500', dcb: 'Dipirona monoidratada', pres: '500 mg — Comprimido', cls: 'Analgésico / Antitérmico', mod: 'SIMPLES' },
+  { id: 'med_dipirona_1g', dcb: 'Dipirona monoidratada', pres: '1 g — Comprimido', cls: 'Analgésico / Antitérmico', mod: 'SIMPLES' },
+  { id: 'med_dipirona_gotas', dcb: 'Dipirona monoidratada', pres: '500 mg/mL — Solução oral (gotas)', cls: 'Analgésico / Antitérmico', mod: 'SIMPLES' },
+  { id: 'med_paracetamol_500', dcb: 'Paracetamol', pres: '500 mg — Comprimido', cls: 'Analgésico / Antitérmico', mod: 'SIMPLES' },
+  { id: 'med_paracetamol_750', dcb: 'Paracetamol', pres: '750 mg — Comprimido', cls: 'Analgésico / Antitérmico', mod: 'SIMPLES' },
+  { id: 'med_ibuprofeno_400', dcb: 'Ibuprofeno', pres: '400 mg — Comprimido', cls: 'Anti-inflamatório não esteroidal', mod: 'SIMPLES' },
+  { id: 'med_ibuprofeno_600', dcb: 'Ibuprofeno', pres: '600 mg — Comprimido', cls: 'Anti-inflamatório não esteroidal', mod: 'SIMPLES' },
+  { id: 'med_nimesulida_100', dcb: 'Nimesulida', pres: '100 mg — Comprimido', cls: 'Anti-inflamatório não esteroidal', mod: 'SIMPLES' },
+  { id: 'med_dexametasona_4', dcb: 'Dexametasona', pres: '4 mg — Comprimido', cls: 'Corticosteroide', mod: 'SIMPLES' },
+  { id: 'med_prednisolona_20', dcb: 'Prednisolona', pres: '20 mg — Comprimido', cls: 'Corticosteroide', mod: 'SIMPLES' },
+  { id: 'med_clorexidina_012', dcb: 'Digluconato de clorexidina', pres: '0,12% — Solução bucal', cls: 'Antisséptico odontológico', mod: 'SIMPLES' },
+  { id: 'med_omeprazol_20', dcb: 'Omeprazol', pres: '20 mg — Cápsula dura', cls: 'Inibidor de bomba de prótons', mod: 'SIMPLES' },
+  { id: 'med_losartana_50', dcb: 'Losartana potássica', pres: '50 mg — Comprimido revestido', cls: 'Anti-hipertensivo', mod: 'SIMPLES' },
+  { id: 'med_metformina_850', dcb: 'Cloridrato de metformina', pres: '850 mg — Comprimido', cls: 'Antidiabético oral', mod: 'SIMPLES' },
+  { id: 'med_loratadina_10', dcb: 'Loratadina', pres: '10 mg — Comprimido', cls: 'Anti-histamínico', mod: 'SIMPLES' },
+  { id: 'med_ondansetrona_4', dcb: 'Cloridrato de ondansetrona', pres: '4 mg — Comprimido orodispersível', cls: 'Antiemético', mod: 'SIMPLES' },
+  // Receita Sujeita à Retenção — RET (Antimicrobianos — RDC 471/2021 / SNCR)
+  { id: 'med_amoxicilina_500', dcb: 'Amoxicilina', pres: '500 mg — Cápsula dura', cls: 'Antimicrobiano (retenção de receita)', mod: 'RETENCAO_RET' },
+  { id: 'med_amoxicilina_clav', dcb: 'Amoxicilina + Clavulanato de potássio', pres: '875 mg + 125 mg — Comprimido revestido', cls: 'Antimicrobiano (retenção de receita)', mod: 'RETENCAO_RET' },
+  { id: 'med_azitromicina_500', dcb: 'Azitromicina di-hidratada', pres: '500 mg — Comprimido revestido', cls: 'Antimicrobiano (retenção de receita)', mod: 'RETENCAO_RET' },
+  { id: 'med_clindamicina_300', dcb: 'Cloridrato de clindamicina', pres: '300 mg — Cápsula dura', cls: 'Antimicrobiano (retenção de receita)', mod: 'RETENCAO_RET' },
+  { id: 'med_cefalexina_500', dcb: 'Cefalexina', pres: '500 mg — Comprimido / Cápsula', cls: 'Antimicrobiano (retenção de receita)', mod: 'RETENCAO_RET' },
+  { id: 'med_metronidazol_400', dcb: 'Metronidazol', pres: '400 mg — Comprimido', cls: 'Antimicrobiano (retenção de receita)', mod: 'RETENCAO_RET' },
+  { id: 'med_ciprofloxacino_500', dcb: 'Cloridrato de ciprofloxacino', pres: '500 mg — Comprimido revestido', cls: 'Antimicrobiano (retenção de receita)', mod: 'RETENCAO_RET' },
+  // Receita de Controle Especial — RCE (Portaria SVS/MS 344/98 — Lista C1 / SNCR)
+  { id: 'med_codeina_paracetamol', dcb: 'Paracetamol + Fosfato de codeína', pres: '500 mg + 30 mg — Comprimido (Lista A2/C1)', cls: 'Analgésico opioide — Controle Especial', mod: 'CONTROLE_ESPECIAL_RCE' },
+  { id: 'med_tramadol_50', dcb: 'Cloridrato de tramadol', pres: '50 mg — Cápsula dura (Lista A2/C1)', cls: 'Analgésico opioide — Controle Especial', mod: 'CONTROLE_ESPECIAL_RCE' },
+  { id: 'med_sertralina_50', dcb: 'Cloridrato de sertralina', pres: '50 mg — Comprimido revestido (Lista C1)', cls: 'Antidepressivo — Controle Especial', mod: 'CONTROLE_ESPECIAL_RCE' },
+  { id: 'med_escitalopram_10', dcb: 'Oxalato de escitalopram', pres: '10 mg — Comprimido revestido (Lista C1)', cls: 'Antidepressivo — Controle Especial', mod: 'CONTROLE_ESPECIAL_RCE' },
+  { id: 'med_pregabalina_75', dcb: 'Pregabalina', pres: '75 mg — Cápsula dura (Lista C1)', cls: 'Anticonvulsivante / Dor neuropática — Controle Especial', mod: 'CONTROLE_ESPECIAL_RCE' },
+  { id: 'med_amitriptilina_25', dcb: 'Cloridrato de amitriptilina', pres: '25 mg — Comprimido (Lista C1)', cls: 'Controle Especial (Lista C1)', mod: 'CONTROLE_ESPECIAL_RCE' },
+];

@@ -621,6 +621,9 @@ describe('Cenários Obrigatórios de Integração (PostgreSQL RLS Real + Motor F
 
     const mun = await searchReferenceCatalog({ kind: 'municipality', q: 'sao paulo' });
     expect(mun.some((i) => i.value === '3550308')).toBe(true);
+
+    const med = await searchReferenceCatalog({ kind: 'medication', q: 'amoxicilina' });
+    expect(med.some((i) => i.meta?.regulatoryModality === 'RETENCAO_RET')).toBe(true);
   });
 
   it('Criar nova conta funciona sob RLS estrito (PostgreSQL gerenciado sem superuser) inserindo org_subscriptions e lgpd_processing_records sem violar isolamento', async () => {

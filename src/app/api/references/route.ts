@@ -12,6 +12,7 @@ const ALLOWED_KINDS = new Set<ReferenceKind>([
   'ncm',
   'cnae',
   'municipality',
+  'medication',
 ]);
 
 export async function GET(req: NextRequest) {

@@ -348,6 +348,9 @@ export function handleApiError(err: unknown): NextResponse {
     return NextResponse.json({ error: err.message, code: err.code }, { status: err.statusCode });
   }
   const message = err instanceof Error ? err.message : 'Erro interno inesperado.';
+  if (process.env.NODE_ENV !== 'test') {
+    console.error('[EmissorBR API Error]', message);
+  }
   const status = message.includes('não encontrad') ? 404 : message.includes('negado') ? 403 : 400;
   return NextResponse.json({ error: message }, { status });
 }

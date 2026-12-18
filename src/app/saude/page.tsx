@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
+import { SearchSelect } from '@/components/SearchSelect';
 import { useSession } from '@/components/SessionProvider';
 import { HeartPulse, ShieldAlert, Lock, FileCheck2 } from 'lucide-react';
 
@@ -265,10 +266,25 @@ export default function SaudePage() {
                   <option value="CONTROLE_ESPECIAL_RCE">Receita de Controle Especial — RCE (SNCR Anvisa)</option>
                   <option value="RETENCAO_RET">Receita Sujeita à Retenção — RET (SNCR Anvisa)</option>
                 </select>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input required placeholder="Item prescrito (digitado pelo profissional)" value={rxMedication} onChange={(e) => setRxMedication(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-                  <input required placeholder="Posologia / dose" value={rxDosage} onChange={(e) => setRxDosage(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-                  <input required placeholder="Orientações de uso" value={rxInstructions} onChange={(e) => setRxInstructions(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                <div className="space-y-3">
+                  <SearchSelect
+                    id="rx-med-search"
+                    label="Busca passiva de nomenclatura DCB / Anvisa (opcional — não sugere dose nem diagnóstico)"
+                    kind="medication"
+                    value={rxMedication}
+                    onChange={(val, opt) => {
+                      setRxMedication(val);
+                      const mod = opt?.meta?.regulatoryModality as 'SIMPLES' | 'CONTROLE_ESPECIAL_RCE' | 'RETENCAO_RET' | undefined;
+                      if (mod) setRxModality(mod);
+                    }}
+                    placeholder="Buscar princípio ativo / apresentação (ex.: Amoxicilina, Dipirona, Ibuprofeno)..."
+                    compact
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input required placeholder="Item prescrito (pode editar livremente)" value={rxMedication} onChange={(e) => setRxMedication(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                    <input required placeholder="Posologia / dose (definida pelo profissional)" value={rxDosage} onChange={(e) => setRxDosage(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                    <input required placeholder="Orientações de uso (definidas pelo profissional)" value={rxInstructions} onChange={(e) => setRxInstructions(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                  </div>
                 </div>
                 <button type="submit" className="bg-teal-700 text-white px-5 py-2 rounded-lg text-sm font-semibold">
                   Revisar e assinar (Simulação)

@@ -8,7 +8,8 @@ export type ReferenceKind =
   | 'ibs_cbs'
   | 'ncm'
   | 'cnae'
-  | 'municipality';
+  | 'municipality'
+  | 'medication';
 
 export interface ReferenceOption {
   value: string;

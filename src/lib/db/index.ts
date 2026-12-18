@@ -180,14 +180,29 @@ export async function withOrgContext<T>(
   }
 
   const runInTx = async (client: DbClient): Promise<T> => {
+    // Verifica FORA da transação (1x por processo) se a role conectada é superuser/BYPASSRLS
+    // Em PostgreSQL gerenciado (Render/Neon/Supabase), a role já é não-superuser e FORCE RLS atua nativamente.
+    if (canAssumeAppUserRole === null) {
+      try {
+        const privRes = await client.query<{ needs_drop: boolean }>(
+          'SELECT (rolsuper OR rolbypassrls) AS needs_drop FROM pg_roles WHERE rolname = current_user',
+        );
+        const needsDrop = Boolean(privRes.rows[0]?.needs_drop);
+        if (needsDrop) {
+          const existsRes = await client.query<{ ok: boolean }>(
+            "SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname = 'app_user') AS ok",
+          );
+          canAssumeAppUserRole = Boolean(existsRes.rows[0]?.ok);
+        } else {
+          canAssumeAppUserRole = false;
+        }
+      } catch {
+        canAssumeAppUserRole = false;
+      }
+    }
+
     await client.query('BEGIN');
     try {
-      if (canAssumeAppUserRole === null) {
-        const roleCheck = await client.query<{ ok: boolean }>(
-          "SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname = 'app_user') AND pg_has_role(current_user, 'app_user', 'MEMBER') AS ok",
-        ).catch(() => ({ rows: [{ ok: false }] }));
-        canAssumeAppUserRole = Boolean(roleCheck.rows[0]?.ok);
-      }
       if (canAssumeAppUserRole) {
         await client.query('SET LOCAL ROLE app_user');
       }

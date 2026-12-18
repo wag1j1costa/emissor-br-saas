@@ -5,6 +5,7 @@ import {
   REF_CFOP,
   REF_CNAE,
   REF_LC116_SERVICES,
+  REF_MEDICATIONS,
   REF_MUNICIPALITIES,
   REF_MUNICIPAL_SERVICES,
   REF_NCM,
@@ -31,7 +32,11 @@ export async function ensureReferenceCatalogsSeeded(): Promise<void> {
     await ensureMigrated();
     await withSystemContext(async (db) => {
       const check = await db.query<{ cnt: string }>('SELECT COUNT(*)::text AS cnt FROM ref_lc116_services');
-      if (Number(check.rows[0]?.cnt || 0) >= REF_LC116_SERVICES.length) {
+      const medCheck = await db.query<{ cnt: string }>('SELECT COUNT(*)::text AS cnt FROM ref_medications');
+      if (
+        Number(check.rows[0]?.cnt || 0) >= REF_LC116_SERVICES.length &&
+        Number(medCheck.rows[0]?.cnt || 0) >= REF_MEDICATIONS.length
+      ) {
         return;
       }
 
@@ -117,6 +122,14 @@ export async function ensureReferenceCatalogsSeeded(): Promise<void> {
           `INSERT INTO ref_ncm (code, description, category, cest, default_cfop, search_text)
            VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (code) DO NOTHING`,
           [n.code, n.desc, n.cat, n.cest, n.cfop, norm(`${n.code} ${n.cat} ${n.desc} ${n.cest ?? ''}`)],
+        );
+      }
+
+      for (const med of REF_MEDICATIONS) {
+        await db.query(
+          `INSERT INTO ref_medications (id, dcb_name, presentation, therapeutic_class, regulatory_modality, search_text)
+           VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING`,
+          [med.id, med.dcb, med.pres, med.cls, med.mod, norm(`${med.dcb} ${med.pres} ${med.cls} ${med.mod}`)],
         );
       }
     });
@@ -300,6 +313,28 @@ export async function searchReferenceCatalog(params: {
           label: `${r.name} / ${r.state_uf} (IBGE ${r.ibge_code})`,
           sublabel: `UF: ${r.state_uf} • NFS-e Padrão Nacional habilitada`,
           meta: { cityName: r.name, stateUf: r.state_uf, cityIbge: r.ibge_code },
+        }));
+      }
+
+      case 'medication': {
+        const res = await db.query<{
+          id: string;
+          dcb_name: string;
+          presentation: string;
+          therapeutic_class: string;
+          regulatory_modality: string;
+        }>(
+          `SELECT id, dcb_name, presentation, therapeutic_class, regulatory_modality
+           FROM ref_medications
+           WHERE ($1 = '' OR search_text LIKE $2)
+           ORDER BY dcb_name ASC, presentation ASC LIMIT $3`,
+          [qNorm, like, limit],
+        );
+        return res.rows.map((r) => ({
+          value: `${r.dcb_name} — ${r.presentation}`,
+          label: `${r.dcb_name} — ${r.presentation}`,
+          sublabel: `${r.therapeutic_class} • Enquadramento: ${r.regulatory_modality}`,
+          meta: { regulatoryModality: r.regulatory_modality, dcbName: r.dcb_name, presentation: r.presentation },
         }));
       }
     }
